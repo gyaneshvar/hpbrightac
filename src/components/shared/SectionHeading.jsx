@@ -1,26 +1,30 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import Reveal from './Reveal';
 
-const SectionHeading = ({ eyebrow, title, highlight, description, align = 'left', light = false }) => {
-  const wrapperClass = align === 'center' ? 'mx-auto max-w-3xl text-center' : 'max-w-3xl';
-  const titleColor = light ? 'text-white' : 'text-slate-900';
-  const textColor = light ? 'text-white/78' : 'text-slate-600';
-  const highlightColor = light ? 'text-[#f5d48d]' : 'text-teal-700';
-
+const SectionHeading = ({ eyebrow, title, highlight, description, align = 'center', light = false }) => {
+  const isCenter = align === 'center';
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.65 }}
-      viewport={{ once: true, amount: 0.3 }}
-      className={wrapperClass}
-    >
-      {eyebrow ? <span className={`eyebrow ${light ? 'text-white/80' : ''}`}>{eyebrow}</span> : null}
-      <h2 className={`heading-primary mt-4 ${titleColor}`}>
-        {title} {highlight ? <span className={highlightColor}>{highlight}</span> : null}
+    <Reveal className={`${isCenter ? 'mx-auto text-center' : 'text-left'} max-w-2xl`}>
+      {eyebrow && (
+        <span className={`eyebrow ${light ? 'eyebrow-light' : ''}`}>{eyebrow}</span>
+      )}
+      <h2 className={`mt-5 font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-[2.75rem] ${light ? 'text-white' : 'text-brand-900'}`}>
+        {title}
+        {highlight && (
+          <span className={`relative ml-2 inline-block ${light ? 'text-gold-200' : 'text-brand-600'}`}>
+            {highlight}
+            <svg className="absolute -bottom-2 left-0 h-3 w-full text-gold-300" preserveAspectRatio="none" viewBox="0 0 100 12">
+              <path d="M2 9 Q 50 1 98 8" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+            </svg>
+          </span>
+        )}
       </h2>
-      {description ? <p className={`text-body ${textColor}`}>{description}</p> : null}
-    </motion.div>
+      {description && (
+        <p className={`mt-5 text-base leading-7 sm:text-lg sm:leading-8 ${light ? 'text-white/75' : 'text-ink-soft'}`}>
+          {description}
+        </p>
+      )}
+    </Reveal>
   );
 };
 

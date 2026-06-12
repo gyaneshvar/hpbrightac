@@ -1,115 +1,192 @@
-import React, { useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { NavLink, Link, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
+import { FaBars, FaPhoneAlt, FaTimes } from 'react-icons/fa';
+import { NAV_ITEMS, SITE, img } from '../../data/site';
+
+const drawerVariants = {
+  closed: { x: '100%' },
+  open: { x: 0 },
+};
+
+const drawerItemVariants = {
+  closed: { opacity: 0, x: 40 },
+  open: (i) => ({
+    opacity: 1,
+    x: 0,
+    transition: { delay: 0.15 + i * 0.07, duration: 0.45, ease: [0.21, 0.55, 0.3, 1] },
+  }),
+};
 
 const Header = () => {
   const location = useLocation();
-  const navigate = useNavigate();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [location]);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  const navItems = [
-    { path: '/', label: 'Home', icon: 'home' },
-    { path: '/about', label: 'About', icon: 'school' },
-    { path: '/academics', label: 'Academics', icon: 'menu_book' },
-    { path: '/admissions', label: 'Admissions', icon: 'assignment_ind' },
-    { path: '/gallery', label: 'Campus Life', icon: 'photo_camera' },
-    { path: '/contact', label: 'Contact Us', icon: 'contact_support' },
-  ];
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
-  const handleNavClick = (path) => {
-    navigate(path);
-  };
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
 
   return (
     <>
-      {/* TopNavBar (Web) */}
-      <nav className="hidden md:flex bg-white/90 dark:bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 justify-between items-center px-8 py-4 w-full rounded-b-[2rem] border-b-4 border-teal-50/50 shadow-[0_10px_40px_-15px_rgba(15,118,110,0.2)]">
-        <button 
-          onClick={() => handleNavClick('/')}
-          className="flex items-center gap-3 text-left"
-        >
-          <img 
-            src={import.meta.env.BASE_URL + "images/Logo.png"} 
-            alt="H.P. Bright Academy Logo" 
-            className="h-10 w-10 object-contain"
-          />
-          <div className="text-2xl font-black text-teal-700 tracking-tight font-headline-md text-headline-md">HP Bright Academy</div>
-        </button>
-        
-        <div className="flex gap-4 items-center">
-          {navItems.map((item) => (
-            <button
-              key={item.path}
-              onClick={() => handleNavClick(item.path)}
-              className={`font-lexend text-base font-semibold transition-all duration-300 active:scale-95 active:translate-y-0.5 ${
-                location.pathname === item.path
-                  ? 'text-teal-700 border-b-4 border-yellow-400 pb-1'
-                  : 'text-slate-500 hover:text-teal-600 hover:bg-teal-50 rounded-full px-4 py-2'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <button 
-          onClick={() => handleNavClick('/admissions')}
-          className="bg-primary text-on-primary font-button text-button px-6 py-3 rounded-full border-b-4 border-primary-fixed-dim hover:-translate-y-1 transition-transform btn-squish"
-        >
-          Inquire Now
-        </button>
-      </nav>
+      <motion.div
+        style={{ scaleX: progress }}
+        className="fixed inset-x-0 top-0 z-[70] h-1 origin-left bg-gradient-to-r from-gold-300 via-gold-400 to-brand-500"
+      />
 
-      {/* Top Mobile Header */}
-      <nav className="md:hidden flex bg-white/90 dark:bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 justify-between items-center px-6 py-3 w-full border-b-2 border-teal-50/50 shadow-sm">
-        <button 
-          onClick={() => handleNavClick('/')}
-          className="flex items-center gap-2 text-left"
-        >
-          <img 
-            src={import.meta.env.BASE_URL + "images/Logo.png"} 
-            alt="H.P. Bright Academy Logo" 
-            className="h-8 w-8 object-contain"
-          />
-          <div className="text-lg font-bold text-teal-700 tracking-tight font-headline-md text-headline-md leading-none">HP Bright Academy</div>
-        </button>
-        <button 
-          onClick={() => handleNavClick('/admissions')}
-          className="bg-primary text-on-primary font-button text-xs px-4 py-2 rounded-full border-b-2 border-primary-fixed-dim hover:-translate-y-1 transition-transform btn-squish"
-        >
-          Inquire
-        </button>
-      </nav>
-
-      {/* SideNavBar / BottomNavBar (Mobile) */}
-      <nav className="md:hidden fixed bottom-0 w-full bg-teal-50 z-50 rounded-t-[2.5rem] shadow-[0_-10px_40px_-15px_rgba(15,118,110,0.2)] flex justify-around p-4 border-t-4 border-teal-100/50">
-        {navItems.filter(i => i.label !== 'Campus Life').map((item) => {
-          const isActive = location.pathname === item.path;
-          return (
-            <button
-              key={item.path}
-              onClick={() => handleNavClick(item.path)}
-              className={`flex flex-col items-center gap-1 p-2 transition-colors ${
-                isActive 
-                  ? 'text-teal-700 bg-teal-600/10 rounded-2xl' 
-                  : 'text-teal-700/70'
-              }`}
-            >
-              <span 
-                className="material-symbols-outlined" 
-                style={isActive ? { fontVariationSettings: "'FILL' 1" } : {}}
-              >
-                {item.icon}
+      <header
+        className={`sticky top-0 z-[60] w-full transition-all duration-500 ${
+          scrolled
+            ? 'bg-cream-50/85 shadow-soft backdrop-blur-xl'
+            : 'bg-cream-100/60 backdrop-blur-sm'
+        }`}
+      >
+        <div className={`container-site flex items-center justify-between transition-all duration-500 ${scrolled ? 'py-2.5' : 'py-4'}`}>
+          <Link to="/" className="group flex items-center gap-3">
+            <motion.img
+              src={img('Logo.png')}
+              alt="H.P. Bright Academy logo"
+              className={`object-contain transition-all duration-500 ${scrolled ? 'h-9 w-9' : 'h-11 w-11'}`}
+              whileHover={{ rotate: -8, scale: 1.08 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 15 }}
+            />
+            <span className="flex flex-col leading-none">
+              <span className="font-display text-lg font-extrabold tracking-tight text-brand-800 sm:text-xl">
+                {SITE.shortName}
               </span>
-              <span className="font-label-bold text-label-bold text-xs">{item.label}</span>
+              <span className="mt-1 hidden font-body text-[11px] font-medium uppercase tracking-[0.2em] text-gold-600 sm:block">
+                Varanasi · Preschool to Class 8
+              </span>
+            </span>
+          </Link>
+
+          <nav className="hidden items-center gap-1 lg:flex">
+            {NAV_ITEMS.map((item) => (
+              <NavLink key={item.path} to={item.path} end={item.path === '/'}>
+                {({ isActive }) => (
+                  <span
+                    className={`relative block rounded-full px-4 py-2 font-display text-sm font-semibold transition-colors duration-300 ${
+                      isActive ? 'text-brand-800' : 'text-ink-soft hover:text-brand-700'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        className="absolute inset-0 rounded-full bg-brand-100"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </span>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <Link to="/admissions" className="btn-gold hidden !px-5 !py-2.5 text-xs sm:inline-flex lg:text-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-700 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-800" />
+              </span>
+              Admissions Open
+            </Link>
+            <button
+              onClick={() => setMenuOpen(true)}
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-200 bg-white text-brand-800 shadow-soft transition-transform active:scale-90 lg:hidden"
+              aria-label="Open menu"
+            >
+              <FaBars />
             </button>
-          );
-        })}
-      </nav>
+          </div>
+        </div>
+      </header>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              onClick={() => setMenuOpen(false)}
+              className="fixed inset-0 z-[80] bg-brand-950/50 backdrop-blur-sm lg:hidden"
+            />
+            <motion.aside
+              variants={drawerVariants}
+              initial="closed"
+              animate="open"
+              exit="closed"
+              transition={{ type: 'spring', stiffness: 300, damping: 32 }}
+              className="fixed inset-y-0 right-0 z-[90] flex w-[88%] max-w-sm flex-col overflow-y-auto bg-brand-900 px-8 py-6 text-white lg:hidden"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <img src={img('Logo.png')} alt="" className="h-9 w-9 rounded-full bg-white/90 object-contain p-1" />
+                  <span className="font-display text-base font-bold">{SITE.shortName}</span>
+                </div>
+                <button
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform active:scale-90"
+                  aria-label="Close menu"
+                >
+                  <FaTimes />
+                </button>
+              </div>
+
+              <nav className="mt-10 flex flex-col gap-1">
+                {NAV_ITEMS.map((item, i) => (
+                  <motion.div key={item.path} custom={i} variants={drawerItemVariants}>
+                    <NavLink
+                      to={item.path}
+                      end={item.path === '/'}
+                      className={({ isActive }) =>
+                        `block rounded-2xl px-4 py-3.5 font-display text-2xl font-bold transition-colors ${
+                          isActive ? 'bg-white/10 text-gold-200' : 'text-white/85 hover:bg-white/5 hover:text-white'
+                        }`
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  </motion.div>
+                ))}
+              </nav>
+
+              <motion.div custom={NAV_ITEMS.length} variants={drawerItemVariants} className="mt-auto pt-10">
+                <Link to="/admissions" className="btn-gold w-full">
+                  Apply for {SITE.session}
+                </Link>
+                <a
+                  href={SITE.phoneHref}
+                  className="mt-4 flex items-center justify-center gap-2 text-sm font-semibold text-white/70 hover:text-white"
+                >
+                  <FaPhoneAlt className="text-xs" /> {SITE.phone}
+                </a>
+              </motion.div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 };
 
 export default Header;
-
