@@ -1,137 +1,336 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { FaCheckCircle, FaChevronDown, FaCoffee, FaPaperPlane, FaRegHandPaper, FaStar } from 'react-icons/fa';
+import { FAQS, SITE, img } from '../../data/site';
+import Reveal from '../shared/Reveal';
+import SectionHeading from '../shared/SectionHeading';
+
+const steps = [
+  {
+    icon: FaRegHandPaper,
+    title: 'Say Hello',
+    description: 'Fill out the quick inquiry form below. Tell us a bit about your child and what you are looking for in a school.',
+    iconClass: 'bg-brand-100 text-brand-700',
+  },
+  {
+    icon: FaCoffee,
+    title: 'Meet & Greet',
+    description: 'Schedule a casual campus tour. Let your child explore while we chat about our educational philosophy.',
+    iconClass: 'bg-berry-500/10 text-berry-600',
+  },
+  {
+    icon: FaStar,
+    title: 'Welcome Home',
+    description: "Complete the registration details and secure your spot. We'll prepare a special welcome kit!",
+    iconClass: 'bg-gold-100 text-gold-600',
+  },
+];
+
+const grades = ['Early Years (Pre-K)', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7', 'Class 8'];
+
+const InquiryForm = () => {
+  const [formData, setFormData] = useState({ parentName: '', phone: '', childName: '', grade: '', message: '' });
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [result, setResult] = useState({ message: '', success: null });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
+  };
+
+  const validate = () => {
+    const newErrors = {};
+    if (!formData.parentName.trim()) newErrors.parentName = "Parent's name is required";
+    if (!formData.phone.trim()) newErrors.phone = 'Phone number is required';
+    if (!formData.childName.trim()) newErrors.childName = "Child's name is required";
+    if (!formData.grade) newErrors.grade = 'Please select a grade';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    setIsSubmitting(true);
+    setResult({ message: '', success: null });
+
+    const payload = new FormData();
+    payload.append('access_key', SITE.web3formsKey);
+    payload.append('subject', `Admission Inquiry — ${formData.childName} (${formData.grade})`);
+    payload.append('Parent Name', formData.parentName);
+    payload.append('Phone', formData.phone);
+    payload.append('Child Name', formData.childName);
+    payload.append('Grade', formData.grade);
+    payload.append('Message', formData.message || '—');
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: payload });
+      const data = await response.json();
+      if (data.success) {
+        setResult({ message: "Thank you! Your inquiry has been sent. Our admissions team will reach out within 24 hours.", success: true });
+        setFormData({ parentName: '', phone: '', childName: '', grade: '', message: '' });
+      } else {
+        setResult({ message: data.message || 'Something went wrong. Please try again.', success: false });
+      }
+    } catch {
+      setResult({ message: 'Network error. Please check your connection and try again.', success: false });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <div className="grid gap-6 md:grid-cols-2">
+        <div>
+          <label className="mb-2 block font-display text-sm font-semibold text-brand-900" htmlFor="parentName">Parent/Guardian Name *</label>
+          <input
+            id="parentName"
+            name="parentName"
+            type="text"
+            value={formData.parentName}
+            onChange={handleChange}
+            placeholder="Your name"
+            className={`input-field ${errors.parentName ? 'input-error' : ''}`}
+          />
+          {errors.parentName && <p className="mt-1.5 text-xs font-semibold text-berry-600">{errors.parentName}</p>}
+        </div>
+        <div>
+          <label className="mb-2 block font-display text-sm font-semibold text-brand-900" htmlFor="phone">Phone Number *</label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            value={formData.phone}
+            onChange={handleChange}
+            placeholder="+91 98765 43210"
+            className={`input-field ${errors.phone ? 'input-error' : ''}`}
+          />
+          {errors.phone && <p className="mt-1.5 text-xs font-semibold text-berry-600">{errors.phone}</p>}
+        </div>
+      </div>
+      <div className="grid gap-6 md:grid-cols-2">
+        <div>
+          <label className="mb-2 block font-display text-sm font-semibold text-brand-900" htmlFor="childName">Child's Name *</label>
+          <input
+            id="childName"
+            name="childName"
+            type="text"
+            value={formData.childName}
+            onChange={handleChange}
+            placeholder="Your child's name"
+            className={`input-field ${errors.childName ? 'input-error' : ''}`}
+          />
+          {errors.childName && <p className="mt-1.5 text-xs font-semibold text-berry-600">{errors.childName}</p>}
+        </div>
+        <div>
+          <label className="mb-2 block font-display text-sm font-semibold text-brand-900" htmlFor="grade">Grade of Interest *</label>
+          <select
+            id="grade"
+            name="grade"
+            value={formData.grade}
+            onChange={handleChange}
+            className={`input-field cursor-pointer appearance-none ${errors.grade ? 'input-error' : ''}`}
+          >
+            <option value="">Select a grade...</option>
+            {grades.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
+          </select>
+          {errors.grade && <p className="mt-1.5 text-xs font-semibold text-berry-600">{errors.grade}</p>}
+        </div>
+      </div>
+      <div>
+        <label className="mb-2 block font-display text-sm font-semibold text-brand-900" htmlFor="message">Anything else we should know? (Optional)</label>
+        <textarea
+          id="message"
+          name="message"
+          rows={4}
+          value={formData.message}
+          onChange={handleChange}
+          placeholder="Tell us about your child's interests..."
+          className="input-field resize-none"
+        />
+      </div>
+
+      <motion.button
+        type="submit"
+        disabled={isSubmitting}
+        whileTap={{ scale: 0.97 }}
+        className="btn-primary w-full !py-4 text-base disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {isSubmitting ? 'Sending...' : 'Send Inquiry'}
+        {!isSubmitting && <FaPaperPlane className="text-sm" />}
+      </motion.button>
+
+      <AnimatePresence>
+        {result.message && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className={`rounded-2xl border-2 p-4 text-center text-sm font-semibold ${
+              result.success
+                ? 'border-brand-300 bg-brand-50 text-brand-800'
+                : 'border-berry-500/40 bg-berry-500/5 text-berry-600'
+            }`}
+          >
+            {result.message}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </form>
+  );
+};
+
+const FaqItem = ({ faq, isOpen, onToggle }) => (
+  <div className="card overflow-hidden">
+    <button
+      onClick={onToggle}
+      className="flex w-full items-center justify-between gap-4 px-7 py-5 text-left"
+    >
+      <span className="font-display text-base font-bold text-brand-900 sm:text-lg">{faq.question}</span>
+      <motion.span
+        animate={{ rotate: isOpen ? 180 : 0 }}
+        transition={{ duration: 0.3 }}
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${isOpen ? 'bg-brand-700 text-gold-200' : 'bg-cream-200 text-brand-800'}`}
+      >
+        <FaChevronDown className="text-sm" />
+      </motion.span>
+    </button>
+    <AnimatePresence initial={false}>
+      {isOpen && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.35, ease: [0.21, 0.55, 0.3, 1] }}
+        >
+          <p className="px-7 pb-6 text-sm leading-7 text-ink-soft sm:text-base">{faq.answer}</p>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  </div>
+);
 
 const Admissions = () => {
+  const [openFaq, setOpenFaq] = useState(0);
+
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-container-padding md:px-12 py-stack-lg gap-stack-lg flex-grow flex flex-col overflow-x-hidden">
-      {/* Hero Section */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
-        <div className="lg:col-span-6 flex flex-col gap-stack-md z-10">
-          <div className="inline-flex items-center gap-2 bg-secondary-fixed/50 text-on-secondary-fixed px-4 py-2 rounded-full w-max border border-secondary/20 mb-4">
-            <span className="material-symbols-outlined text-secondary" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-            <span className="font-label-bold text-label-bold">Admissions Open 2026-2027</span>
-          </div>
-          <h1 className="font-headline-xl text-headline-xl text-primary mb-6">Join the Bright Academy Family</h1>
-          <p className="font-body-lg text-body-lg text-on-surface-variant max-w-lg mb-8">We believe every child is naturally curious. Our admissions process is simple, transparent, and designed to welcome your family into our vibrant learning community without the stress.</p>
-          <div className="flex flex-col sm:flex-row gap-4 pt-4">
+    <div className="w-full">
+      <section className="container-site grid items-center gap-12 py-14 lg:grid-cols-2 lg:py-20">
+        <div>
+          <Reveal>
+            <span className="eyebrow eyebrow-gold">
+              <FaStar /> Admissions Open · {SITE.session}
+            </span>
+            <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] text-brand-900 sm:text-5xl lg:text-6xl">
+              Join the Bright Academy
+              <span className="relative ml-3 inline-block text-brand-600">
+                family.
+                <svg className="absolute -bottom-2 left-0 h-3.5 w-full text-gold-300" preserveAspectRatio="none" viewBox="0 0 100 12">
+                  <path d="M2 9 Q 50 1 98 8" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                </svg>
+              </span>
+            </h1>
+          </Reveal>
+          <Reveal delay={0.15}>
+            <p className="mt-7 max-w-xl text-lg leading-9 text-ink-soft">
+              Every child is naturally curious. Our admissions process is simple, transparent,
+              and designed to welcome your family into our learning community — without the stress.
+            </p>
+          </Reveal>
+          <Reveal delay={0.3} className="mt-9">
             <button
-              onClick={() => document.getElementById('lets-get-started')?.scrollIntoView({ behavior: 'smooth' })}
-              className="font-button text-button bg-primary text-on-primary rounded-full px-8 py-4 border-b-2 border-primary-container hover:translate-y-[2px] hover:border-b-0 transition-all duration-150 shadow-lg shadow-primary/30 flex items-center justify-center gap-2"
+              onClick={() => document.getElementById('inquiry-form')?.scrollIntoView({ behavior: 'smooth' })}
+              className="btn-primary"
             >
-              Start Application
-              <span className="material-symbols-outlined">arrow_forward</span>
+              Start Application <FaPaperPlane className="text-xs" />
             </button>
-          </div>
+          </Reveal>
         </div>
-        <div className="lg:col-span-6 relative rounded-[2rem] overflow-hidden shadow-2xl shadow-primary/20 aspect-video lg:aspect-square group mt-12 lg:mt-0">
+        <Reveal direction="left" className="relative">
           <img
-            alt="Students learning"
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            src={import.meta.env.BASE_URL + "images/Activities/4.jpg"}
+            src={img('Activities/4.jpg')}
+            alt="Students at H.P. Bright Academy"
+            className="h-[400px] w-full rounded-[3rem] border-8 border-white object-cover shadow-lift lg:h-[480px]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent flex items-end p-8">
-            <div className="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-lg border border-white/50 flex items-center gap-4">
-              <div className="bg-secondary-fixed w-12 h-12 rounded-full flex items-center justify-center text-on-secondary-fixed">
-                <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>sentiment_satisfied</span>
-              </div>
-              <div>
-                <p className="font-label-bold text-label-bold text-primary">100% Happiness</p>
-                <p className="font-body-md text-sm text-on-surface-variant">Rated by Parents</p>
-              </div>
+          <motion.div
+            animate={{ y: [0, -10, 0] }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -bottom-6 left-6 flex items-center gap-4 rounded-2xl bg-white px-6 py-4 shadow-lift"
+          >
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gold-100 text-xl text-gold-600">
+              <FaCheckCircle />
+            </span>
+            <div>
+              <p className="font-display text-sm font-bold text-brand-900">Preschool to Class 8</p>
+              <p className="text-xs text-ink-mute">Limited seats per class</p>
             </div>
-          </div>
+          </motion.div>
+        </Reveal>
+      </section>
+
+      <section className="container-site py-16 lg:py-20">
+        <SectionHeading
+          eyebrow="How it works"
+          title="A simple"
+          highlight="1-2-3 process"
+          description="Enrollment designed to be as friendly as our classrooms — no confusing paperwork, just three easy steps."
+        />
+        <div className="relative mt-16 grid gap-10 md:grid-cols-3 md:gap-7">
+          <div className="absolute left-[16%] right-[16%] top-10 hidden border-t-2 border-dashed border-brand-200 md:block" />
+          {steps.map((step, i) => (
+            <Reveal key={step.title} delay={i * 0.15}>
+              <div className="card card-hover relative h-full p-8 pt-12 text-center">
+                <span className="absolute -top-7 left-1/2 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full border-4 border-cream-100 bg-brand-700 font-display text-xl font-extrabold text-gold-200 shadow-soft">
+                  {i + 1}
+                </span>
+                <span className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full text-2xl ${step.iconClass}`}>
+                  <step.icon />
+                </span>
+                <h3 className="mt-6 font-display text-xl font-bold text-brand-900">{step.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-ink-soft">{step.description}</p>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </section>
 
-      {/* 3 Step Process Bento Grid */}
-      <section className="flex flex-col gap-stack-md pt-stack-lg mt-32">
-        <div className="text-center max-w-2xl mx-auto flex flex-col gap-4 mb-12">
-          <h2 className="font-headline-lg text-headline-lg text-primary mb-4">A Simple 1-2-3 Process</h2>
-          <p className="font-body-md text-body-md text-on-surface-variant">We've designed our enrollment to be as friendly as our classrooms. No confusing paperwork, just three easy steps to joining our community.</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-          {/* Step 1 */}
-          <div className="bg-surface-container-lowest border-2 border-surface-variant rounded-2xl p-8 relative shadow-lg shadow-surface-variant/50 hover:-translate-y-2 transition-transform duration-300 mt-8 md:mt-0">
-            <div className="absolute -top-6 -left-6 bg-secondary text-on-secondary w-12 h-12 rounded-full flex items-center justify-center font-headline-md text-headline-md shadow-md border-2 border-white">1</div>
-            <div className="w-16 h-16 bg-primary-fixed rounded-full flex items-center justify-center text-on-primary-fixed-variant mb-6">
-              <span className="material-symbols-outlined text-3xl">waving_hand</span>
+      <section id="inquiry-form" className="container-site scroll-mt-28 py-16">
+        <Reveal>
+          <div className="relative mx-auto max-w-3xl overflow-hidden rounded-[2.5rem] border border-brand-100 bg-white p-8 shadow-lift sm:p-12">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-brand-100/70 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-20 -left-20 h-56 w-56 rounded-full bg-gold-100 blur-3xl" />
+            <div className="relative z-10">
+              <div className="mb-10 text-center">
+                <span className="eyebrow">Let's get started</span>
+                <h2 className="mt-5 font-display text-3xl font-bold text-brand-900 sm:text-4xl">Admission Inquiry</h2>
+                <p className="mt-3 text-ink-soft">Drop us a line and our friendly admissions team will reach out within 24 hours.</p>
+              </div>
+              <InquiryForm />
             </div>
-            <h3 className="font-headline-md text-xl text-primary mb-3">Say Hello</h3>
-            <p className="font-body-md text-on-surface-variant">Fill out our quick inquiry form below. Tell us a bit about your child and what you are looking for in a school.</p>
           </div>
-          {/* Step 2 */}
-          <div className="bg-surface-container-lowest border-2 border-surface-variant rounded-2xl p-8 relative shadow-lg shadow-surface-variant/50 hover:-translate-y-2 transition-transform duration-300 mt-8 md:mt-0">
-            <div className="absolute -top-6 -left-6 bg-secondary text-on-secondary w-12 h-12 rounded-full flex items-center justify-center font-headline-md text-headline-md shadow-md border-2 border-white">2</div>
-            <div className="w-16 h-16 bg-tertiary-fixed rounded-full flex items-center justify-center text-on-tertiary-fixed-variant mb-6">
-              <span className="material-symbols-outlined text-3xl">local_cafe</span>
-            </div>
-            <h3 className="font-headline-md text-xl text-primary mb-3">Meet & Greet</h3>
-            <p className="font-body-md text-on-surface-variant">Schedule a casual campus tour. Let your child explore while we chat over coffee about our educational philosophy.</p>
-          </div>
-          {/* Step 3 */}
-          <div className="bg-surface-container-lowest border-2 border-surface-variant rounded-2xl p-8 relative shadow-lg shadow-surface-variant/50 hover:-translate-y-2 transition-transform duration-300 mt-8 md:mt-0">
-            <div className="absolute -top-6 -left-6 bg-secondary text-on-secondary w-12 h-12 rounded-full flex items-center justify-center font-headline-md text-headline-md shadow-md border-2 border-white">3</div>
-            <div className="w-16 h-16 bg-secondary-fixed rounded-full flex items-center justify-center text-on-secondary-fixed-variant mb-6">
-              <span className="material-symbols-outlined text-3xl">celebration</span>
-            </div>
-            <h3 className="font-headline-md text-xl text-primary mb-3">Welcome Home</h3>
-            <p className="font-body-md text-on-surface-variant">Complete the final registration details and secure your spot. We'll handle the rest and prepare a special welcome kit!</p>
-          </div>
-        </div>
+        </Reveal>
       </section>
 
-
-      {/* Inquiry Form */}
-      <section id="lets-get-started" className="max-w-3xl mx-auto w-full mt-32 mb-32 bg-white rounded-[2rem] p-8 md:p-12 shadow-[0_20px_50px_-12px_rgba(0,92,85,0.1)] border-2 border-surface-variant relative overflow-hidden">
-        {/* Decorative elements */}
-        <div className="absolute -top-24 -right-24 w-64 h-64 bg-primary-fixed rounded-full blur-3xl opacity-30 z-0"></div>
-        <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-secondary-fixed rounded-full blur-3xl opacity-30 z-0"></div>
-        <div className="relative z-10">
-          <div className="text-center mb-10">
-            <h2 className="font-headline-lg text-headline-lg text-primary mb-3">Let's Get Started</h2>
-            <p className="font-body-md text-on-surface-variant">Drop us a line and our admissions friendly team will reach out within 24 hours.</p>
-          </div>
-          <form className="flex flex-col gap-6" onSubmit={(e) => e.preventDefault()}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="flex flex-col gap-2">
-                <label className="font-label-bold text-label-bold text-primary" htmlFor="parentName">Parent/Guardian Name</label>
-                <input className="w-full rounded-xl border-2 border-surface-variant bg-surface px-4 py-4 font-body-md text-on-surface focus:border-secondary focus:ring-4 focus:ring-secondary/20 focus:outline-none transition-all placeholder:text-outline" id="parentName" placeholder="Jane Doe" type="text" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <label className="font-label-bold text-label-bold text-primary" htmlFor="phone">Phone Number</label>
-                <input className="w-full rounded-xl border-2 border-surface-variant bg-surface px-4 py-4 font-body-md text-on-surface focus:border-secondary focus:ring-4 focus:ring-secondary/20 focus:outline-none transition-all placeholder:text-outline" id="phone" placeholder="+91 98765 43210" type="tel" />
-              </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="flex flex-col gap-2">
-                <label className="font-label-bold text-label-bold text-primary" htmlFor="childName">Child's First Name</label>
-                <input className="w-full rounded-xl border-2 border-surface-variant bg-surface px-4 py-4 font-body-md text-on-surface focus:border-secondary focus:ring-4 focus:ring-secondary/20 focus:outline-none transition-all placeholder:text-outline" id="childName" placeholder="Leo" type="text" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <label className="font-label-bold text-label-bold text-primary" htmlFor="grade">Grade of Interest</label>
-                <select className="w-full rounded-xl border-2 border-surface-variant bg-surface px-4 py-4 font-body-md text-on-surface focus:border-secondary focus:ring-4 focus:ring-secondary/20 focus:outline-none transition-all appearance-none cursor-pointer" id="grade" defaultValue="">
-                  <option disabled value="">Select a grade...</option>
-                  <option value="prek">Early Years (Pre-K)</option>
-                  <option value="1">Class 1</option>
-                  <option value="2">Class 2</option>
-                  <option value="3">Class 3</option>
-                  <option value="4">Class 4</option>
-                  <option value="5">Class 5</option>
-                  <option value="6">Class 6</option>
-                  <option value="7">Class 7</option>
-                  <option value="8">Class 8</option>
-                </select>
-              </div>
-            </div>
-            <div className="flex flex-col gap-2">
-              <label className="font-label-bold text-label-bold text-primary" htmlFor="message">Anything else we should know? (Optional)</label>
-              <textarea className="w-full rounded-xl border-2 border-surface-variant bg-surface px-4 py-4 font-body-md text-on-surface focus:border-secondary focus:ring-4 focus:ring-secondary/20 focus:outline-none transition-all resize-none placeholder:text-outline" id="message" placeholder="Leo loves dinosaurs and building blocks..." rows="4"></textarea>
-            </div>
-            <button className="mt-4 font-button text-button w-full bg-secondary text-on-secondary rounded-full px-8 py-5 border-b-4 border-secondary-container hover:translate-y-[2px] hover:border-b-2 active:border-b-0 active:translate-y-[4px] transition-all duration-150 shadow-xl shadow-secondary/30 flex justify-center items-center gap-2 text-lg" type="submit">
-              Send Inquiry
-              <span className="material-symbols-outlined">send</span>
-            </button>
-            <p className="text-center text-xs text-outline mt-2 font-body-md">By submitting, you agree to our privacy policy. We protect your data like our own.</p>
-          </form>
+      <section className="container-site pb-20 pt-8">
+        <SectionHeading
+          eyebrow="Good to know"
+          title="Frequently asked"
+          highlight="questions"
+        />
+        <div className="mx-auto mt-12 flex max-w-3xl flex-col gap-4">
+          {FAQS.map((faq, i) => (
+            <Reveal key={faq.question} delay={i * 0.08}>
+              <FaqItem
+                faq={faq}
+                isOpen={openFaq === i}
+                onToggle={() => setOpenFaq(openFaq === i ? -1 : i)}
+              />
+            </Reveal>
+          ))}
         </div>
       </section>
     </div>

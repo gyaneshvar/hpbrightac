@@ -1,98 +1,171 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { FaChevronLeft, FaChevronRight, FaTimes } from 'react-icons/fa';
+import { GALLERY_ITEMS } from '../../data/site';
+import Reveal from '../shared/Reveal';
+
+const categories = ['All', ...new Set(GALLERY_ITEMS.map((item) => item.category))];
 
 const EnhancedGallery = () => {
-  const galleryItems = [
-    { src: import.meta.env.BASE_URL + "images/Achievements/1.jpg", alt: "Science fair achievement", category: "Achievements" },
-    { src: import.meta.env.BASE_URL + "images/Achievements/2.jpg", alt: "Award winning moment", category: "Achievements" },
-    { src: import.meta.env.BASE_URL + "images/Activities/1.jpg", alt: "Students in library", category: "Activities" },
-    { src: import.meta.env.BASE_URL + "images/Activities/2.jpg", alt: "Kids learning science", category: "Activities" },
-    { src: import.meta.env.BASE_URL + "images/Activities/3.jpg", alt: "Art class session", category: "Activities" },
-    { src: import.meta.env.BASE_URL + "images/Activities/4.jpg", alt: "Outdoor activities", category: "Activities" },
-    { src: import.meta.env.BASE_URL + "images/Activities/5.jpg", alt: "Kids doing yoga", category: "Activities" },
-    { src: import.meta.env.BASE_URL + "images/Activities/6.jpg", alt: "Reading corner fun", category: "Activities" },
-    { src: import.meta.env.BASE_URL + "images/Activities/7.JPG", alt: "Group classroom activity", category: "Activities" },
-    { src: import.meta.env.BASE_URL + "images/Campus/1.jpg", alt: "Main campus corridor", category: "Campus" },
-    { src: import.meta.env.BASE_URL + "images/Campus/2.jpg", alt: "Beautiful school playground", category: "Campus" },
-    { src: import.meta.env.BASE_URL + "images/Events/1.jpg", alt: "Annual day celebrations", category: "Events" },
-    { src: import.meta.env.BASE_URL + "images/Events/2.jpg", alt: "Sports meet highlights", category: "Events" },
-  ];
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [lightboxIndex, setLightboxIndex] = useState(null);
+
+  const items = activeCategory === 'All'
+    ? GALLERY_ITEMS
+    : GALLERY_ITEMS.filter((item) => item.category === activeCategory);
+
+  const showPrev = useCallback(() => {
+    setLightboxIndex((i) => (i - 1 + items.length) % items.length);
+  }, [items.length]);
+
+  const showNext = useCallback(() => {
+    setLightboxIndex((i) => (i + 1) % items.length);
+  }, [items.length]);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setLightboxIndex(null);
+      if (e.key === 'ArrowLeft') showPrev();
+      if (e.key === 'ArrowRight') showNext();
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [lightboxIndex, showPrev, showNext]);
 
   return (
-    <div className="flex-1 flex flex-col min-h-screen font-body-md w-full max-w-[1440px] mx-auto overflow-x-hidden">
-      {/* Hero Section */}
-      <section className="relative pt-stack-lg pb-stack-md px-container-padding text-center overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-surface-container-low opacity-50"></div>
-        {/* Decorative Elements */}
-        <div className="absolute top-10 left-10 w-24 h-24 bg-primary-fixed rounded-full blur-3xl opacity-60"></div>
-        <div className="absolute bottom-10 right-10 w-32 h-32 bg-secondary-fixed rounded-full blur-3xl opacity-60"></div>
-        <h1 className="font-headline-xl text-headline-xl text-primary mb-stack-sm relative inline-block">
-          Experience Bright Academy
-          <span className="absolute -top-4 -right-8 text-secondary text-4xl material-symbols-outlined fill animate-bounce">stars</span>
-        </h1>
-        <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto mb-stack-md">
-          Where curiosity thrives and every corner is a new adventure in learning. Explore our vibrant campus life and state-of-the-art facilities designed for young minds.
-        </p>
-      </section>
+    <div className="w-full">
+      <section className="container-site py-14 text-center lg:py-20">
+        <Reveal>
+          <span className="eyebrow eyebrow-gold">Campus Moments</span>
+          <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] text-brand-900 sm:text-5xl lg:text-6xl">
+            Life at
+            <span className="relative ml-3 inline-block text-brand-600">
+              Bright Academy.
+              <svg className="absolute -bottom-2 left-0 h-3.5 w-full text-gold-300" preserveAspectRatio="none" viewBox="0 0 100 12">
+                <path d="M2 9 Q 50 1 98 8" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+              </svg>
+            </span>
+          </h1>
+          <p className="mx-auto mt-7 max-w-2xl text-lg leading-9 text-ink-soft">
+            Where curiosity thrives and every corner is a new adventure — explore our vibrant
+            campus, activities, events, and achievements.
+          </p>
+        </Reveal>
 
-      {/* Bento Grid Facilities */}
-      <section className="px-container-padding py-stack-md max-w-7xl mx-auto w-full">
-        <div className="flex items-center gap-3 mb-stack-sm">
-          <span className="material-symbols-outlined text-tertiary text-3xl">account_balance</span>
-          <h2 className="font-headline-lg text-headline-lg text-primary">Our Facilities</h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter auto-rows-[250px]">
-          {/* Smart Classrooms (Large) */}
-          <div className="md:col-span-2 md:row-span-2 relative rounded-[2rem] overflow-hidden group shadow-lg border border-primary-fixed-dim/30 bg-surface">
-            <img alt="Smart Classrooms" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src={import.meta.env.BASE_URL + "images/Campus/1.jpg"} />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent flex flex-col justify-end p-6">
-              <div className="bg-surface-container-lowest/90 backdrop-blur-md p-4 rounded-xl inline-block max-w-max border border-white/20 shadow-sm">
-                <h3 className="font-headline-md text-headline-md text-primary flex items-center gap-2">
-                  <span className="material-symbols-outlined fill text-secondary">computer</span>
-                  Smart Classrooms
-                </h3>
-                <p className="font-body-md text-body-md text-on-surface-variant mt-1">Interactive hubs designed for engaging, tech-enabled learning.</p>
-              </div>
-            </div>
-          </div>
-          {/* Science Labs */}
-          <div className="relative rounded-[2rem] overflow-hidden group shadow-lg border border-primary-fixed-dim/30 bg-surface">
-            <img alt="Science Labs" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src={import.meta.env.BASE_URL + "images/Activities/2.jpg"} />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex flex-col justify-end p-6">
-              <h3 className="font-headline-md text-headline-md text-surface-container-lowest drop-shadow-md">Discovery Labs</h3>
-            </div>
-          </div>
-          {/* Playground */}
-          <div className="relative rounded-[2rem] overflow-hidden group shadow-lg border border-primary-fixed-dim/30 bg-surface">
-            <img alt="Playground" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src={import.meta.env.BASE_URL + "images/Campus/2.jpg"} />
-            <div className="absolute inset-0 bg-gradient-to-t from-secondary/80 to-transparent flex flex-col justify-end p-6">
-              <h3 className="font-headline-md text-headline-md text-surface-container-lowest drop-shadow-md">Active Playground</h3>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Masonry Gallery */}
-      <section className="px-container-padding py-stack-lg max-w-7xl mx-auto w-full bg-surface-container-low rounded-[3rem] my-stack-md">
-        <div className="text-center mb-stack-md">
-          <span className="inline-flex items-center justify-center bg-secondary-fixed text-on-secondary-fixed px-4 py-1 rounded-full font-label-bold text-label-bold mb-4">
-            <span className="material-symbols-outlined text-sm mr-1">photo_camera</span>
-            Campus Moments
-          </span>
-          <h2 className="font-headline-lg text-headline-lg text-primary">Life at Bright Academy</h2>
-        </div>
-        <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
-          {galleryItems.map((item, index) => (
-            <div key={index} className="break-inside-avoid relative group rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border-4 border-surface-container-lowest">
-              <img alt={item.alt} className="w-full h-auto object-cover transform transition-transform duration-500 group-hover:scale-105" src={item.src} />
-              <div className="absolute inset-0 bg-primary/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                <span className="bg-surface-container-lowest text-primary font-label-bold text-label-bold px-4 py-2 rounded-full flex items-center gap-2">
-                  <span className="material-symbols-outlined">favorite</span> {item.category}
-                </span>
-              </div>
-            </div>
+        <Reveal delay={0.2} className="mt-10 flex flex-wrap justify-center gap-3">
+          {categories.map((category) => (
+            <button
+              key={category}
+              onClick={() => setActiveCategory(category)}
+              className={`relative rounded-full px-6 py-2.5 font-display text-sm font-semibold transition-colors duration-300 ${
+                activeCategory === category ? 'text-cream-50' : 'bg-white text-brand-800 shadow-soft hover:bg-brand-50'
+              }`}
+            >
+              {activeCategory === category && (
+                <motion.span
+                  layoutId="gallery-filter"
+                  className="absolute inset-0 rounded-full bg-brand-700 shadow-lift"
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                />
+              )}
+              <span className="relative z-10">{category}</span>
+            </button>
           ))}
-        </div>
+        </Reveal>
       </section>
+
+      <section className="container-site pb-24">
+        <motion.div layout className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {items.map((item, index) => (
+              <motion.button
+                key={item.src}
+                layout
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.4, ease: [0.21, 0.55, 0.3, 1] }}
+                onClick={() => setLightboxIndex(index)}
+                className="group relative block aspect-[4/3] overflow-hidden rounded-3xl border-4 border-white shadow-soft"
+              >
+                <img
+                  src={item.src}
+                  alt={item.alt}
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 flex items-end bg-gradient-to-t from-brand-950/70 via-transparent to-transparent opacity-0 transition-opacity duration-400 group-hover:opacity-100">
+                  <div className="w-full p-5 text-left">
+                    <p className="font-display text-sm font-bold text-white">{item.alt}</p>
+                    <p className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-gold-200">{item.category}</p>
+                  </div>
+                </div>
+              </motion.button>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      </section>
+
+      <AnimatePresence>
+        {lightboxIndex !== null && items[lightboxIndex] && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-brand-950/95 p-4 backdrop-blur-md"
+            onClick={() => setLightboxIndex(null)}
+          >
+            <button
+              onClick={() => setLightboxIndex(null)}
+              className="absolute right-5 top-5 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25"
+              aria-label="Close"
+            >
+              <FaTimes />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); showPrev(); }}
+              className="absolute left-3 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25 sm:left-6"
+              aria-label="Previous image"
+            >
+              <FaChevronLeft />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); showNext(); }}
+              className="absolute right-3 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25 sm:right-6"
+              aria-label="Next image"
+            >
+              <FaChevronRight />
+            </button>
+
+            <motion.figure
+              key={items[lightboxIndex].src}
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.35 }}
+              className="max-h-[85vh] max-w-5xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                src={items[lightboxIndex].src}
+                alt={items[lightboxIndex].alt}
+                className="max-h-[75vh] w-auto rounded-2xl object-contain shadow-lift"
+              />
+              <figcaption className="mt-4 text-center">
+                <p className="font-display font-bold text-white">{items[lightboxIndex].alt}</p>
+                <p className="mt-1 text-xs uppercase tracking-[0.2em] text-gold-200">
+                  {items[lightboxIndex].category} · {lightboxIndex + 1} / {items.length}
+                </p>
+              </figcaption>
+            </motion.figure>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

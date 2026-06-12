@@ -1,247 +1,260 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { FaEnvelope, FaExternalLinkAlt, FaMapMarkerAlt, FaPaperPlane, FaPhoneAlt } from 'react-icons/fa';
+import { SITE } from '../../data/site';
+import Reveal from '../shared/Reveal';
+
+const contactCards = [
+  {
+    icon: FaPhoneAlt,
+    title: 'Call Us',
+    line1: SITE.hours,
+    link: { href: SITE.phoneHref, label: SITE.phone },
+    iconClass: 'bg-brand-100 text-brand-700',
+  },
+  {
+    icon: FaEnvelope,
+    title: 'Email Us',
+    line1: "We'll respond within 24 hours.",
+    link: { href: `mailto:${SITE.email}`, label: SITE.email },
+    iconClass: 'bg-gold-100 text-gold-600',
+  },
+  {
+    icon: FaMapMarkerAlt,
+    title: 'Visit Us',
+    line1: SITE.addressLine1,
+    link: { href: SITE.mapsLink, label: SITE.addressLine2, external: true },
+    iconClass: 'bg-berry-500/10 text-berry-600',
+  },
+];
+
+const subjects = ['Admission Inquiry', 'Academic Information', 'Facilities', 'Other'];
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    subject: '',
-    message: ''
-  });
-
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitResult, setSubmitResult] = useState({ message: '', success: null });
+  const [result, setResult] = useState({ message: '', success: null });
 
-  const handleInputChange = (e) => {
+  const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-    if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }));
-    }
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
-  const validateForm = () => {
+  const validate = () => {
     const newErrors = {};
     if (!formData.name.trim()) newErrors.name = 'Name is required';
     if (!formData.email.trim()) newErrors.email = 'Email is required';
     else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Email is invalid';
     if (!formData.phone.trim()) newErrors.phone = 'Phone number is required';
-    if (!formData.subject.trim()) newErrors.subject = 'Subject is required';
+    if (!formData.subject) newErrors.subject = 'Subject is required';
     if (!formData.message.trim()) newErrors.message = 'Message is required';
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (!validate()) return;
 
     setIsSubmitting(true);
-    setSubmitResult({ message: '', success: null });
+    setResult({ message: '', success: null });
 
-    const formDataToSend = new FormData(e.target);
-    formDataToSend.append('access_key', 'd6e8c130-b17f-4cd0-ba6c-30e47b1b81c9');
+    const payload = new FormData(e.target);
+    payload.append('access_key', SITE.web3formsKey);
 
     try {
-      const response = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        body: formDataToSend
-      });
+      const response = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: payload });
       const data = await response.json();
-
       if (data.success) {
-        setSubmitResult({ message: 'Thank you! Your message has been sent successfully. We will get back to you within 24 hours.', success: true });
+        setResult({ message: 'Thank you! Your message has been sent successfully. We will get back to you within 24 hours.', success: true });
         setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
       } else {
-        setSubmitResult({ message: data.message || 'Something went wrong. Please try again.', success: false });
+        setResult({ message: data.message || 'Something went wrong. Please try again.', success: false });
       }
     } catch {
-      setSubmitResult({ message: 'Network error. Please check your connection and try again.', success: false });
+      setResult({ message: 'Network error. Please check your connection and try again.', success: false });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-screen font-body-md w-full max-w-[1440px] mx-auto overflow-x-hidden">
-      {/* Hero Section */}
-      <section className="relative pt-stack-lg pb-stack-md px-container-padding text-center overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-surface-container-low opacity-50"></div>
-        {/* Decorative Elements */}
-        <div className="absolute top-10 left-10 w-24 h-24 bg-primary-fixed rounded-full blur-3xl opacity-60"></div>
-        <div className="absolute bottom-10 right-10 w-32 h-32 bg-secondary-fixed rounded-full blur-3xl opacity-60"></div>
-        <h1 className="font-headline-xl text-headline-xl text-primary mb-stack-sm relative inline-block">
-          Let's Connect
-          <span className="absolute -top-4 -right-8 text-secondary text-4xl material-symbols-outlined fill animate-bounce">stars</span>
-        </h1>
-        <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto mb-stack-md">
-          Have questions about admissions, programs, or campus life? We're here to help you every step of the way.
-        </p>
-      </section>
-
-      {/* Contact Cards (Bento style) */}
-      <section className="px-container-padding py-stack-md max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Card 1 */}
-        <div className="bg-surface-container-lowest border-2 border-surface-variant rounded-2xl p-8 relative shadow-lg shadow-surface-variant/50 flex flex-col items-start gap-4">
-          <div className="w-14 h-14 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant mb-2">
-            <span className="material-symbols-outlined text-3xl">call</span>
-          </div>
-          <h3 className="font-headline-md text-xl text-primary">Call Us</h3>
-          <p className="font-body-md text-on-surface-variant">Mon-Sat: 8:00 AM - 4:00 PM</p>
-          <a href="tel:+918400308200" className="font-label-bold text-label-bold text-primary hover:underline mt-2">+91 8400308200</a>
-        </div>
-        {/* Card 2 */}
-        <div className="bg-surface-container-lowest border-2 border-surface-variant rounded-2xl p-8 relative shadow-lg shadow-surface-variant/50 flex flex-col items-start gap-4">
-          <div className="w-14 h-14 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed-variant mb-2">
-            <span className="material-symbols-outlined text-3xl">mail</span>
-          </div>
-          <h3 className="font-headline-md text-xl text-primary">Email Us</h3>
-          <p className="font-body-md text-on-surface-variant">We'll respond within 24 hours.</p>
-          <a href="mailto:info@hpbrightacademy.in" className="font-label-bold text-label-bold text-secondary hover:underline mt-2">info@hpbrightacademy.in</a>
-        </div>
-        {/* Card 3 */}
-        <div className="bg-surface-container-lowest border-2 border-surface-variant rounded-2xl p-8 relative shadow-lg shadow-surface-variant/50 flex flex-col items-start gap-4">
-          <div className="w-14 h-14 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed-variant mb-2">
-            <span className="material-symbols-outlined text-3xl">location_on</span>
-          </div>
-          <h3 className="font-headline-md text-xl text-primary">Visit Us</h3>
-          <p className="font-body-md text-on-surface-variant">Chamao Shivpur Tarna, Ganeshpur</p>
-          <p className="font-label-bold text-label-bold text-tertiary mt-2">Varanasi, UP 221105</p>
-        </div>
-      </section>
-
-      {/* Form and Map section */}
-      <section className="px-container-padding py-stack-lg max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-gutter my-stack-md">
-        {/* Contact Form */}
-        <div className="bg-surface-container-low border border-surface-variant rounded-[2.5rem] p-8 md:p-12 shadow-lg">
-          <div className="mb-8">
-            <span className="inline-flex items-center justify-center bg-primary-fixed text-on-primary-fixed px-4 py-1 rounded-full font-label-bold text-label-bold mb-4">
-              <span className="material-symbols-outlined text-sm mr-1">chat</span>
-              Send a message
+    <div className="w-full">
+      <section className="container-site py-14 text-center lg:py-20">
+        <Reveal>
+          <span className="eyebrow">We'd love to hear from you</span>
+          <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] text-brand-900 sm:text-5xl lg:text-6xl">
+            Let's
+            <span className="relative ml-3 inline-block text-brand-600">
+              connect.
+              <svg className="absolute -bottom-2 left-0 h-3.5 w-full text-gold-300" preserveAspectRatio="none" viewBox="0 0 100 12">
+                <path d="M2 9 Q 50 1 98 8" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+              </svg>
             </span>
-            <h2 className="font-headline-lg text-headline-lg text-primary">Get in Touch</h2>
-          </div>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="font-label-bold text-label-bold text-on-surface-variant mb-2 block">Full Name *</label>
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  className={`w-full px-4 py-3 rounded-xl border-2 bg-surface focus:outline-none transition-all duration-200 ${errors.name ? 'border-error' : 'border-surface-variant focus:border-primary'}`}
-                  placeholder="Your Name"
-                />
-                {errors.name && <p className="text-error text-xs mt-1 font-body-md">{errors.name}</p>}
-              </div>
-              <div>
-                <label className="font-label-bold text-label-bold text-on-surface-variant mb-2 block">Email Address *</label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  className={`w-full px-4 py-3 rounded-xl border-2 bg-surface focus:outline-none transition-all duration-200 ${errors.email ? 'border-error' : 'border-surface-variant focus:border-primary'}`}
-                  placeholder="Your Email"
-                />
-                {errors.email && <p className="text-error text-xs mt-1 font-body-md">{errors.email}</p>}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="font-label-bold text-label-bold text-on-surface-variant mb-2 block">Phone Number *</label>
-                <input
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleInputChange}
-                  className={`w-full px-4 py-3 rounded-xl border-2 bg-surface focus:outline-none transition-all duration-200 ${errors.phone ? 'border-error' : 'border-surface-variant focus:border-primary'}`}
-                  placeholder="Your Phone Number"
-                />
-                {errors.phone && <p className="text-error text-xs mt-1 font-body-md">{errors.phone}</p>}
-              </div>
-              <div>
-                <label className="font-label-bold text-label-bold text-on-surface-variant mb-2 block">Subject *</label>
-                <select
-                  name="subject"
-                  value={formData.subject}
-                  onChange={handleInputChange}
-                  className={`w-full px-4 py-3 rounded-xl border-2 bg-surface focus:outline-none transition-all duration-200 ${errors.subject ? 'border-error' : 'border-surface-variant focus:border-primary'}`}
-                >
-                  <option value="">Select a subject</option>
-                  <option value="admission">Admission Inquiry</option>
-                  <option value="academic">Academic Information</option>
-                  <option value="facilities">Facilities</option>
-                  <option value="other">Other</option>
-                </select>
-                {errors.subject && <p className="text-error text-xs mt-1 font-body-md">{errors.subject}</p>}
-              </div>
-            </div>
-            <div>
-              <label className="font-label-bold text-label-bold text-on-surface-variant mb-2 block">Message *</label>
-              <textarea
-                name="message"
-                value={formData.message}
-                onChange={handleInputChange}
-                rows={4}
-                className={`w-full px-4 py-3 rounded-xl border-2 bg-surface focus:outline-none transition-all duration-200 ${errors.message ? 'border-error' : 'border-surface-variant focus:border-primary'} resize-none`}
-                placeholder="How can we help you?"
-              ></textarea>
-              {errors.message && <p className="text-error text-xs mt-1 font-body-md">{errors.message}</p>}
-            </div>
+          </h1>
+          <p className="mx-auto mt-7 max-w-2xl text-lg leading-9 text-ink-soft">
+            Questions about admissions, programs, or campus life? We're here to help you every
+            step of the way.
+          </p>
+        </Reveal>
+      </section>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full bg-primary text-on-primary font-button text-button py-4 px-8 rounded-full border-b-4 border-primary-fixed-dim hover:-translate-y-1 active:scale-95 transition-all shadow-[0_10px_20px_rgba(0,92,85,0.2)] disabled:opacity-50 disabled:cursor-not-allowed btn-squish flex items-center justify-center gap-2"
-            >
-              {isSubmitting ? 'Sending...' : 'Send Message'}
-              {!isSubmitting && <span className="material-symbols-outlined">send</span>}
-            </button>
+      <section className="container-site grid gap-6 pb-16 md:grid-cols-3">
+        {contactCards.map((card, i) => (
+          <Reveal key={card.title} delay={i * 0.12}>
+            <div className="card card-hover group h-full p-8">
+              <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-xl transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6 ${card.iconClass}`}>
+                <card.icon />
+              </span>
+              <h3 className="mt-6 font-display text-xl font-bold text-brand-900">{card.title}</h3>
+              <p className="mt-2 text-sm text-ink-soft">{card.line1}</p>
+              <a
+                href={card.link.href}
+                {...(card.link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className="mt-3 inline-block font-display text-sm font-bold text-brand-700 underline-offset-4 hover:underline"
+              >
+                {card.link.label}
+              </a>
+            </div>
+          </Reveal>
+        ))}
+      </section>
 
-            {submitResult.message && (
-              <div className={`mt-4 text-sm font-label-bold p-4 rounded-xl text-center border-2 ${submitResult.success ? 'bg-primary-container text-on-primary-container border-primary-fixed' : 'bg-error-container text-on-error-container border-error'}`}>
-                {submitResult.message}
+      <section className="container-site grid gap-8 pb-24 lg:grid-cols-2">
+        <Reveal>
+          <div className="card h-full p-8 sm:p-10">
+            <span className="eyebrow eyebrow-gold">Send a message</span>
+            <h2 className="mt-5 font-display text-3xl font-bold text-brand-900">Get in Touch</h2>
+            <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+              <div className="grid gap-6 md:grid-cols-2">
+                <div>
+                  <label className="mb-2 block font-display text-sm font-semibold text-brand-900">Full Name *</label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Your name"
+                    className={`input-field ${errors.name ? 'input-error' : ''}`}
+                  />
+                  {errors.name && <p className="mt-1.5 text-xs font-semibold text-berry-600">{errors.name}</p>}
+                </div>
+                <div>
+                  <label className="mb-2 block font-display text-sm font-semibold text-brand-900">Email Address *</label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Your email"
+                    className={`input-field ${errors.email ? 'input-error' : ''}`}
+                  />
+                  {errors.email && <p className="mt-1.5 text-xs font-semibold text-berry-600">{errors.email}</p>}
+                </div>
               </div>
-            )}
-          </form>
-        </div>
+              <div className="grid gap-6 md:grid-cols-2">
+                <div>
+                  <label className="mb-2 block font-display text-sm font-semibold text-brand-900">Phone Number *</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="Your phone number"
+                    className={`input-field ${errors.phone ? 'input-error' : ''}`}
+                  />
+                  {errors.phone && <p className="mt-1.5 text-xs font-semibold text-berry-600">{errors.phone}</p>}
+                </div>
+                <div>
+                  <label className="mb-2 block font-display text-sm font-semibold text-brand-900">Subject *</label>
+                  <select
+                    name="subject"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    className={`input-field cursor-pointer appearance-none ${errors.subject ? 'input-error' : ''}`}
+                  >
+                    <option value="">Select a subject</option>
+                    {subjects.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                  {errors.subject && <p className="mt-1.5 text-xs font-semibold text-berry-600">{errors.subject}</p>}
+                </div>
+              </div>
+              <div>
+                <label className="mb-2 block font-display text-sm font-semibold text-brand-900">Message *</label>
+                <textarea
+                  name="message"
+                  rows={4}
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="How can we help you?"
+                  className={`input-field resize-none ${errors.message ? 'input-error' : ''}`}
+                />
+                {errors.message && <p className="mt-1.5 text-xs font-semibold text-berry-600">{errors.message}</p>}
+              </div>
 
-        {/* School Map */}
-        <div className="bg-surface-container-lowest border border-surface-variant rounded-[2.5rem] p-4 flex flex-col justify-between shadow-lg h-full min-h-[450px]">
-          <div className="flex-1 rounded-[1.5rem] overflow-hidden border border-surface-variant/40 relative">
-            <iframe
-              title="H.P. Bright Academy Location"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3605.238659194116!2d82.92486!3d25.363316700000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x398e2d5e68795ded%3A0x8ede4d0113bbdc36!2sH%20P%20BRIGHT%20ACADEMY%20PASCHIMPUR%20SHIVPUR%20VARANASI!5e0!3m2!1sen!2sin!4v1751262397479!5m2!1sen!2sin"
-              width="100%"
-              height="100%"
-              style={{ border: 0 }}
-              allowFullScreen=""
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="absolute inset-0"
-            ></iframe>
+              <motion.button
+                type="submit"
+                disabled={isSubmitting}
+                whileTap={{ scale: 0.97 }}
+                className="btn-primary w-full !py-4 text-base disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSubmitting ? 'Sending...' : 'Send Message'}
+                {!isSubmitting && <FaPaperPlane className="text-sm" />}
+              </motion.button>
+
+              <AnimatePresence>
+                {result.message && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className={`rounded-2xl border-2 p-4 text-center text-sm font-semibold ${
+                      result.success
+                        ? 'border-brand-300 bg-brand-50 text-brand-800'
+                        : 'border-berry-500/40 bg-berry-500/5 text-berry-600'
+                    }`}
+                  >
+                    {result.message}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </form>
           </div>
-          <div className="mt-4 p-4 text-center">
-            <a
-              href="https://maps.google.com/?q=Chamao+Shivpur+Tarna+Ganeshpur+Varanasi+Uttar+Pradesh+221105"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-primary font-label-bold text-label-bold hover:underline"
-            >
-              Open in Google Maps <span className="material-symbols-outlined text-sm">open_in_new</span>
-            </a>
+        </Reveal>
+
+        <Reveal delay={0.15}>
+          <div className="card flex h-full min-h-[480px] flex-col overflow-hidden">
+            <div className="relative flex-1">
+              <iframe
+                title="H.P. Bright Academy Location"
+                src={SITE.mapsEmbed}
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen=""
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="absolute inset-0 h-full w-full"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-4 p-6">
+              <div>
+                <p className="font-display text-sm font-bold text-brand-900">{SITE.name}</p>
+                <p className="mt-0.5 text-xs text-ink-mute">{SITE.addressLine1}, {SITE.addressLine2}</p>
+              </div>
+              <a
+                href={SITE.mapsLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline shrink-0 !px-5 !py-2.5 text-xs"
+              >
+                Directions <FaExternalLinkAlt className="text-[10px]" />
+              </a>
+            </div>
           </div>
-        </div>
+        </Reveal>
       </section>
     </div>
   );
