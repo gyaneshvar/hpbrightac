@@ -72,18 +72,12 @@ export default {
           "0%": { backgroundPosition: "-200% 0" },
           "100%": { backgroundPosition: "200% 0" },
         },
-        "pulse-soft": {
-          "0%, 100%": { opacity: "0.5", transform: "scale(1)" },
-          "50%": { opacity: "0.9", transform: "scale(1.06)" },
-        },
       },
       animation: {
         marquee: "marquee 38s linear infinite",
-        "marquee-slow": "marquee 55s linear infinite",
         float: "float 5s ease-in-out infinite",
         "float-rotate": "float-rotate 6s ease-in-out infinite",
         shimmer: "shimmer 2.6s linear infinite",
-        "pulse-soft": "pulse-soft 6s ease-in-out infinite",
       },
     },
   },

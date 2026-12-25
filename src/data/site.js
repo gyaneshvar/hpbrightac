@@ -6,7 +6,7 @@ export const SITE = {
   name: 'H.P. Bright Academy',
   shortName: 'HP Bright Academy',
   tagline: 'Where curiosity meets brilliance',
-  session: '2026–27',
+  session: '2027–28',
   phone: '+91 84003 08200',
   phoneHref: 'tel:+918400308200',
   email: 'info@hpbrightacademy.in',
@@ -42,7 +42,9 @@ export const PROGRAMS = [
     grades: 'Early Years · Ages 3–5',
     description:
       'A magical environment where learning feels like play — building emotional, social, and physical foundations through discovery.',
-    image: img('Activities/6.jpg'),
+    cutout: img('cutouts/preschool.webp'),
+    cutoutWidth: 1600,
+    cutoutHeight: 666,
     accent: 'gold',
   },
   {
@@ -51,7 +53,9 @@ export const PROGRAMS = [
     grades: 'Classes 1 – 5',
     description:
       'Strong roots in mathematics, language, and science through interactive, real-world problem solving that builds confidence.',
-    image: img('Activities/5.jpg'),
+    cutout: img('cutouts/primary.webp'),
+    cutoutWidth: 1600,
+    cutoutHeight: 756,
     accent: 'brand',
   },
   {
@@ -60,7 +64,9 @@ export const PROGRAMS = [
     grades: 'Classes 6 – 8',
     description:
       'Independence, critical thinking, coding, and laboratory sciences that prepare students for the world ahead.',
-    image: img('Activities/4.jpg'),
+    cutout: img('cutouts/middle.webp'),
+    cutoutWidth: 1600,
+    cutoutHeight: 767,
     accent: 'berry',
   },
 ];
@@ -144,19 +150,19 @@ export const LEADERSHIP = [
 ];
 
 export const GALLERY_ITEMS = [
-  { src: img('Achievements/1.jpg'), alt: 'Science fair achievement', category: 'Achievements' },
-  { src: img('Achievements/2.jpg'), alt: 'Award winning moment', category: 'Achievements' },
-  { src: img('Activities/1.jpg'), alt: 'Students in library', category: 'Activities' },
-  { src: img('Activities/2.jpg'), alt: 'Kids learning science', category: 'Activities' },
-  { src: img('Activities/3.jpg'), alt: 'Art class session', category: 'Activities' },
-  { src: img('Activities/4.jpg'), alt: 'Outdoor activities', category: 'Activities' },
-  { src: img('Activities/5.jpg'), alt: 'Kids doing yoga', category: 'Activities' },
-  { src: img('Activities/6.jpg'), alt: 'Reading corner fun', category: 'Activities' },
-  { src: img('Activities/7.JPG'), alt: 'Group classroom activity', category: 'Activities' },
-  { src: img('Campus/1.jpg'), alt: 'Main campus corridor', category: 'Campus' },
-  { src: img('Campus/2.jpg'), alt: 'School playground', category: 'Campus' },
-  { src: img('Events/1.jpg'), alt: 'Annual day celebrations', category: 'Events' },
-  { src: img('Events/2.jpg'), alt: 'Sports meet highlights', category: 'Events' },
+  { src: img('Achievements/1.jpg'), alt: 'A framed memento presented on stage', category: 'Achievements' },
+  { src: img('Achievements/2.jpg'), alt: 'Children in yellow and gold costumes', category: 'Achievements' },
+  { src: img('Activities/1.jpg'), alt: 'Guests seated at the school function', category: 'Activities' },
+  { src: img('Activities/2.jpg'), alt: 'Little ones dressed in red for their performance', category: 'Activities' },
+  { src: img('Activities/3.jpg'), alt: 'Children in pink dancing with pom-poms', category: 'Activities' },
+  { src: img('Activities/4.jpg'), alt: 'Students performing a folk dance', category: 'Activities' },
+  { src: img('Activities/5.jpg'), alt: 'Senior students after their stage performance', category: 'Activities' },
+  { src: img('Activities/6.jpg'), alt: 'Speaking at the school function', category: 'Activities' },
+  { src: img('Activities/7.jpg'), alt: 'A bouquet and garland welcome on stage', category: 'Activities' },
+  { src: img('Campus/1.jpg'), alt: 'Students in orange building a human pyramid', category: 'Activities' },
+  { src: img('Campus/2.jpg'), alt: 'The school office', category: 'Campus' },
+  { src: img('Events/1.jpg'), alt: 'A guest welcomed with a garland and bouquet', category: 'Events' },
+  { src: img('Events/2.jpg'), alt: 'Students in white on stage', category: 'Events' },
 ];
 
 export const FAQS = [

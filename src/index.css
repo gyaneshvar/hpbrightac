@@ -4,6 +4,7 @@
 
 @layer base {
   html {
+    position: relative;
     scroll-behavior: smooth;
   }
 
