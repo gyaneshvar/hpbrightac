@@ -3,21 +3,15 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   FaArrowRight, FaBookOpen, FaBus, FaChevronLeft, FaChevronRight, FaFlask,
-  FaHeart, FaLaptopCode, FaMapMarkerAlt, FaMusic, FaQuoteLeft, FaShieldAlt, FaStar,
+  FaHeart, FaLaptopCode, FaMusic, FaQuoteLeft, FaShieldAlt, FaStar,
 } from 'react-icons/fa';
-import { FACILITIES, GALLERY_ITEMS, PROGRAMS, SITE, STATS, TESTIMONIALS, img } from '../../data/site';
+import { FACILITIES, SITE, STATS, TESTIMONIALS, img } from '../../data/site';
 import Reveal from '../shared/Reveal';
 import SectionHeading from '../shared/SectionHeading';
 import CountUp from '../shared/CountUp';
-
-const heroImages = [
-  { src: img('Campus/2.jpg'), caption: 'Our open playground' },
-  { src: img('Activities/6.jpg'), caption: 'Reading corner moments' },
-  { src: img('Events/2.jpg'), caption: 'Sports meet highlights' },
-  { src: img('Activities/5.jpg'), caption: 'Morning yoga sessions' },
-];
-
-const headlineWords = ['Where', 'curiosity', 'meets'];
+import HeroScene from './HeroScene';
+import JourneyScene from './JourneyScene';
+import GalleryWall from './GalleryWall';
 
 const facilityIcons = {
   laptop: FaLaptopCode,
@@ -28,150 +22,11 @@ const facilityIcons = {
   shield: FaShieldAlt,
 };
 
-const accentStyles = {
-  gold: { chip: 'bg-gold-100 text-gold-700', ring: 'group-hover:border-gold-300' },
-  brand: { chip: 'bg-brand-100 text-brand-700', ring: 'group-hover:border-brand-300' },
-  berry: { chip: 'bg-berry-500/10 text-berry-600', ring: 'group-hover:border-berry-500/40' },
-};
-
-const Hero = () => {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => setIndex((i) => (i + 1) % heroImages.length), 5500);
-    return () => clearInterval(timer);
-  }, []);
-
-  return (
-    <section className="px-4 pt-4 sm:px-6 lg:px-8">
-      <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[2.5rem] bg-brand-950 shadow-lift">
-        <AnimatePresence mode="popLayout">
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, scale: 1.06 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.4, ease: 'easeOut' }}
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url(${heroImages[index].src})` }}
-          />
-        </AnimatePresence>
-        <div className="absolute inset-0 bg-gradient-to-r from-brand-950/95 via-brand-950/70 to-brand-900/30" />
-        <div className="absolute inset-0 bg-gradient-to-t from-brand-950/80 via-transparent to-transparent" />
-
-        <div className="pointer-events-none absolute -right-10 top-10 h-64 w-64 rounded-full bg-gold-300/20 blur-3xl animate-pulse-soft" />
-        <div className="pointer-events-none absolute bottom-20 left-1/3 h-48 w-48 rounded-full bg-brand-400/20 blur-3xl animate-pulse-soft" style={{ animationDelay: '2s' }} />
-
-        <div className="relative z-10 px-6 py-16 sm:px-10 sm:py-20 lg:px-16 lg:py-24">
-          <motion.span
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="eyebrow eyebrow-light"
-          >
-            <FaStar className="text-gold-300" />
-            Admissions Open · {SITE.session}
-          </motion.span>
-
-          <h1 className="mt-7 max-w-4xl font-display text-4xl font-extrabold leading-[1.05] text-white sm:text-6xl lg:text-7xl">
-            {headlineWords.map((word, i) => (
-              <motion.span
-                key={word}
-                initial={{ opacity: 0, y: 36 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.15 + i * 0.12, ease: [0.21, 0.55, 0.3, 1] }}
-                className="mr-3 inline-block sm:mr-4"
-              >
-                {word}
-              </motion.span>
-            ))}
-            <motion.span
-              initial={{ opacity: 0, y: 36 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.15 + headlineWords.length * 0.12, ease: [0.21, 0.55, 0.3, 1] }}
-              className="relative inline-block text-gold-200"
-            >
-              brilliance.
-              <motion.svg
-                className="absolute -bottom-2 left-0 h-4 w-full text-gold-300 sm:-bottom-3"
-                preserveAspectRatio="none"
-                viewBox="0 0 100 14"
-              >
-                <motion.path
-                  d="M2 10 Q 50 2 98 9"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 0.8, delay: 0.9 }}
-                />
-              </motion.svg>
-            </motion.span>
-          </h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.75 }}
-            className="mt-7 max-w-2xl text-base leading-8 text-white/80 sm:text-lg"
-          >
-            {SITE.name} is a vibrant Preschool-to-Class-8 community in Varanasi, nurturing young
-            minds through joyful learning, creative exploration, and academic excellence.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.9 }}
-            className="mt-9 flex flex-wrap items-center gap-4"
-          >
-            <Link to="/admissions" className="btn-gold">
-              Begin Admission Inquiry <FaArrowRight className="text-xs" />
-            </Link>
-            <Link to="/gallery" className="btn-outline-light">
-              Explore Campus Life
-            </Link>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 1.15 }}
-            className="mt-12 flex flex-wrap items-center justify-between gap-6"
-          >
-            <div className="flex items-center gap-2 text-sm text-white/70">
-              <FaMapMarkerAlt className="text-gold-300" />
-              {SITE.addressLine1}, {SITE.addressLine2}
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="hidden text-xs uppercase tracking-[0.2em] text-white/50 sm:block">
-                {heroImages[index].caption}
-              </span>
-              {heroImages.map((image, i) => (
-                <button
-                  key={image.src}
-                  onClick={() => setIndex(i)}
-                  aria-label={`Show slide ${i + 1}`}
-                  className={`h-2.5 rounded-full transition-all duration-400 ${
-                    i === index ? 'w-9 bg-gold-300' : 'w-2.5 bg-white/40 hover:bg-white/70'
-                  }`}
-                />
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
 const ValuesTicker = () => {
   const values = ['Curiosity', 'Character', 'Confidence', 'Creativity', 'Community', 'Excellence'];
   const row = [...values, ...values];
   return (
-    <div className="relative mt-14 overflow-hidden border-y border-brand-100 bg-cream-50 py-5">
+    <div className="relative overflow-hidden border-y border-brand-100 bg-cream-50 py-5">
       <div className="flex w-max animate-marquee items-center">
         {row.map((value, i) => (
           <span key={i} className="flex items-center gap-10 pr-10 font-display text-lg font-bold uppercase tracking-[0.25em] text-brand-800/70">
@@ -203,51 +58,6 @@ const Stats = () => (
   </section>
 );
 
-const Programs = () => (
-  <section className="container-site py-14 lg:py-20">
-    <SectionHeading
-      eyebrow="Learning Journey"
-      title="One school,"
-      highlight="three growing stages"
-      description="From first steps in preschool to the confidence of middle school, every stage is designed around how children actually learn at that age."
-    />
-    <div className="mt-14 grid gap-7 md:grid-cols-3">
-      {PROGRAMS.map((program, i) => {
-        const accent = accentStyles[program.accent];
-        return (
-          <Reveal key={program.key} delay={i * 0.12}>
-            <Link
-              to="/academics"
-              className={`card card-hover group block overflow-hidden border-2 border-transparent ${accent.ring}`}
-            >
-              <div className="relative h-56 overflow-hidden">
-                <img
-                  src={program.image}
-                  alt={program.title}
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 to-transparent" />
-                <span className={`absolute left-5 top-5 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider ${accent.chip}`}>
-                  {program.grades}
-                </span>
-              </div>
-              <div className="p-7">
-                <h3 className="font-display text-2xl font-bold text-brand-900">{program.title}</h3>
-                <p className="mt-3 text-sm leading-7 text-ink-soft">{program.description}</p>
-                <span className="mt-5 inline-flex items-center gap-2 font-display text-sm font-semibold text-brand-700">
-                  Explore curriculum
-                  <FaArrowRight className="text-xs transition-transform duration-300 group-hover:translate-x-1.5" />
-                </span>
-              </div>
-            </Link>
-          </Reveal>
-        );
-      })}
-    </div>
-  </section>
-);
-
 const WhyChooseUs = () => {
   const points = [
     {
@@ -271,7 +81,7 @@ const WhyChooseUs = () => {
           <div className="absolute -inset-4 rotate-3 rounded-[2.5rem] bg-gold-300/15" />
           <img
             src={img('Campus/1.jpg')}
-            alt="Inside the H.P. Bright Academy campus"
+            alt="Students in orange building a human pyramid"
             className="relative h-[420px] w-full rounded-[2.5rem] border-4 border-white/10 object-cover shadow-lift lg:h-[500px]"
             loading="lazy"
           />
@@ -347,47 +157,6 @@ const Facilities = () => (
   </section>
 );
 
-const GalleryStrip = () => {
-  const row = [...GALLERY_ITEMS, ...GALLERY_ITEMS];
-  return (
-    <section className="overflow-hidden py-10">
-      <SectionHeading
-        eyebrow="Campus Moments"
-        title="Life at"
-        highlight="Bright Academy"
-      />
-      <div className="relative mt-12">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-cream-100 to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-cream-100 to-transparent" />
-        <div className="flex w-max animate-marquee-slow hover:[animation-play-state:paused]">
-          {row.map((item, i) => (
-            <Link
-              key={`${item.src}-${i}`}
-              to="/gallery"
-              className="group relative mr-6 block h-56 w-72 shrink-0 overflow-hidden rounded-3xl border-4 border-white shadow-soft sm:h-64 sm:w-80"
-            >
-              <img
-                src={item.src}
-                alt={item.alt}
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                loading="lazy"
-              />
-              <span className="absolute bottom-3 left-3 rounded-full bg-brand-950/70 px-3 py-1 text-xs font-semibold text-white opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
-                {item.category}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </div>
-      <Reveal className="mt-10 text-center">
-        <Link to="/gallery" className="btn-outline">
-          View Full Gallery <FaArrowRight className="text-xs" />
-        </Link>
-      </Reveal>
-    </section>
-  );
-};
-
 const Testimonials = () => {
   const [index, setIndex] = useState(0);
 
@@ -399,7 +168,7 @@ const Testimonials = () => {
   const current = TESTIMONIALS[index];
 
   return (
-    <section className="container-site py-16 lg:py-24">
+    <section className="container-site overflow-hidden py-16 lg:py-24">
       <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
         <SectionHeading
           align="left"
@@ -471,13 +240,13 @@ const Testimonials = () => {
 
 const Home = () => (
   <div className="w-full">
-    <Hero />
+    <HeroScene />
     <ValuesTicker />
     <Stats />
-    <Programs />
+    <JourneyScene />
     <WhyChooseUs />
     <Facilities />
-    <GalleryStrip />
+    <GalleryWall />
     <Testimonials />
   </div>
 );

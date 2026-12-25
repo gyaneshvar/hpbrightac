@@ -83,7 +83,7 @@ const About = () => (
         />
         <img
           src={img('Campus/1.jpg')}
-          alt="H.P. Bright Academy campus"
+          alt="Students in orange building a human pyramid"
           className="relative h-[420px] w-full rounded-[3rem] border-8 border-white object-cover shadow-lift lg:h-[500px]"
         />
       </Reveal>
