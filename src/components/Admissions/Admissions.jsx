@@ -226,7 +226,7 @@ const Admissions = () => {
               <FaStar /> Admissions Open · {SITE.session}
             </span>
             <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] text-brand-900 sm:text-5xl lg:text-6xl">
-              Join the Bright Academy
+              Join the H.P. Bright Academy
               <span className="relative ml-3 inline-block text-brand-600">
                 family.
                 <svg className="absolute -bottom-2 left-0 h-3.5 w-full text-gold-300" preserveAspectRatio="none" viewBox="0 0 100 12">

@@ -45,7 +45,7 @@ const EnhancedGallery = () => {
           <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] text-brand-900 sm:text-5xl lg:text-6xl">
             Life at
             <span className="relative ml-3 inline-block text-brand-600">
-              Bright Academy.
+              H.P. Bright Academy.
               <svg className="absolute -bottom-2 left-0 h-3.5 w-full text-gold-300" preserveAspectRatio="none" viewBox="0 0 100 12">
                 <path d="M2 9 Q 50 1 98 8" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
               </svg>

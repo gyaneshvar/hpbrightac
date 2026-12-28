@@ -174,7 +174,7 @@ const GalleryWall = () => {
   return (
     <section className="overflow-hidden py-10 lg:py-14">
       <div className="px-5">
-        <SectionHeading eyebrow="Campus Moments" title="Life at" highlight="Bright Academy" />
+        <SectionHeading eyebrow="Campus Moments" title="Life at" highlight="H.P. Bright Academy" />
       </div>
       {isStatic ? <Row /> : <Wall />}
       <Reveal className="mt-6 text-center">

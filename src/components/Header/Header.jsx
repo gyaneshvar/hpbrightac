@@ -68,7 +68,7 @@ const Header = () => {
               transition={{ type: 'spring', stiffness: 300, damping: 15 }}
             />
             <span className="flex flex-col leading-none">
-              <span className="font-display text-lg font-extrabold tracking-tight text-brand-800 sm:text-xl">
+              <span className="font-display text-base font-extrabold tracking-tight text-brand-800 min-[360px]:text-lg sm:text-xl">
                 {SITE.shortName}
               </span>
               <span className="mt-1 hidden font-body text-[11px] font-medium uppercase tracking-[0.2em] text-gold-600 sm:block">

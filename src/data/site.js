@@ -4,7 +4,7 @@ export const img = (path) => `${base}images/${path}`;
 
 export const SITE = {
   name: 'H.P. Bright Academy',
-  shortName: 'HP Bright Academy',
+  shortName: 'H.P. Bright Academy',
   tagline: 'Where curiosity meets brilliance',
   session: '2027–28',
   phone: '+91 84003 08200',
