@@ -85,18 +85,61 @@ const Rangoli = () => (
   </svg>
 );
 
-const Sun = () => <div className="h-full w-full rounded-full bg-gold-300" />;
+// rise and sink are scroll progress ranges; out-of-range values keep a pyramid on stage.
+const PYRAMIDS = [
+  {
+    src: 'cutouts/pyramid-orange.webp',
+    width: 1316,
+    height: 1164,
+    alt: 'Students of H.P. Bright Academy in orange forming a human pyramid',
+    sun: '#efbf5a',
+    rise: [-2, -1],
+    sink: [0.22, 0.36],
+  },
+  {
+    src: 'cutouts/pyramid-girls.webp',
+    width: 1279,
+    height: 1300,
+    alt: 'Girls of H.P. Bright Academy in uniform forming a human pyramid and waving the Indian flag',
+    sun: '#c2335d',
+    rise: [0.27, 0.44],
+    sink: [0.58, 0.72],
+  },
+  {
+    src: 'cutouts/pyramid-boys.webp',
+    width: 1253,
+    height: 1300,
+    alt: 'Boys of H.P. Bright Academy in uniform forming a human pyramid and waving the Indian flag',
+    sun: '#298a80',
+    rise: [0.63, 0.8],
+    sink: [2, 3],
+  },
+];
 
-const Pupils = () => (
-  <img
-    src={img('cutouts/pyramid.webp')}
-    width="1316"
-    height="1164"
-    alt="Students of H.P. Bright Academy in orange forming a human pyramid"
-    fetchPriority="high"
-    className="h-full w-full object-contain object-bottom"
+const Sun = ({ color }) => <motion.div className="h-full w-full rounded-full" style={{ backgroundColor: color }} />;
+
+const Pupils = ({ pyramid, priority = 'high', style }) => (
+  <motion.img
+    src={img(pyramid.src)}
+    width={pyramid.width}
+    height={pyramid.height}
+    alt={pyramid.alt}
+    fetchPriority={priority}
+    loading="eager"
+    decoding="async"
+    className="absolute inset-0 h-full w-full object-contain object-bottom"
+    style={style}
   />
 );
+
+const Pyramid = ({ pyramid, priority, progress }) => {
+  const [riseStart, riseEnd] = pyramid.rise;
+  const [sinkStart, sinkEnd] = pyramid.sink;
+  const drop = useTransform(progress, [riseStart, riseEnd, sinkStart, sinkEnd], [110, 0, 0, 110]);
+  const y = useTransform(drop, (v) => `${v}%`);
+  const visibility = useTransform(drop, (v) => (v > 109 ? 'hidden' : 'visible'));
+  return <Pupils pyramid={pyramid} priority={priority} style={{ y, visibility }} />;
+};
 
 const Hill = () => (
   <>
@@ -131,8 +174,8 @@ const StaticHero = () => (
       </div>
       <div className="relative mt-6 h-[320px] [container-type:size] sm:h-[440px] lg:absolute lg:bottom-[5svh] lg:left-[46%] lg:right-[2%] lg:top-10 lg:mt-0 lg:h-auto">
         <div className={ringSize}><Rangoli /></div>
-        <div className={sunSize}><Sun /></div>
-        <div className="absolute inset-0"><Pupils /></div>
+        <div className={sunSize}><Sun color={PYRAMIDS[0].sun} /></div>
+        <div className="absolute inset-0"><Pupils pyramid={PYRAMIDS[0]} /></div>
       </div>
     </div>
     <div className="pointer-events-none absolute inset-x-0 top-[calc(100%-8svh)] z-20 h-[20svh]">
@@ -173,23 +216,28 @@ const AnimatedHero = () => {
     pointerY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
-  const copyOpacity = useTransform(p, [0.12, 0.4], [1, 0]);
-  const copyY = useTransform(p, [0.05, 0.45], [0, -90]);
+  const copyOpacity = useTransform(p, [0.06, 0.22], [1, 0]);
+  const copyY = useTransform(p, [0.03, 0.25], [0, -90]);
   const copyVisibility = useTransform(copyOpacity, (v) => (v < 0.05 ? 'hidden' : 'visible'));
-  const lineOpacity = useTransform(p, [0.42, 0.65], [0, 1]);
-  const lineY = useTransform(p, [0.42, 0.7], [60, 0]);
-  const ringRotate = useTransform(p, [0, 1], [0, 70]);
+  const lineOpacity = useTransform(p, [0.26, 0.38], [0, 1]);
+  const lineY = useTransform(p, [0.26, 0.42], [60, 0]);
+  const ringRotate = useTransform(p, [0, 1], [0, 110]);
   const ringScale = useTransform(p, [0, 1], [1, 1.06]);
-  const ringY = useTransform(p, [0.2, 1], ['0svh', desktop ? '-2svh' : '-7svh']);
+  const ringY = useTransform(p, [0.1, 0.6], ['0svh', desktop ? '-2svh' : '-7svh']);
   const sunScale = useTransform(p, [0, 1], [1, 1.14]);
-  const sunY = useTransform(p, [0.2, 1], ['0svh', desktop ? '-4svh' : '-10svh']);
-  const pupilsScale = useTransform(p, [0, 1], [1, desktop ? 1.07 : 1.12]);
-  const pupilsY = useTransform(p, [0.2, 0.9], ['0svh', desktop ? '-7svh' : '-11svh']);
-  const hillY = useTransform(p, [0.25, 1], desktop ? ['-11svh', '-20svh'] : ['-8svh', '-19svh']);
+  const sunY = useTransform(p, [0.1, 0.6], ['0svh', desktop ? '-4svh' : '-10svh']);
+  const sunColor = useTransform(
+    p,
+    [0.29, 0.34, 0.64, 0.67, 0.71],
+    [PYRAMIDS[0].sun, PYRAMIDS[1].sun, PYRAMIDS[1].sun, PYRAMIDS[0].sun, PYRAMIDS[2].sun]
+  );
+  const pupilsScale = useTransform(p, [0, 1], [1, desktop ? 1 : 1.06]);
+  const pupilsY = useTransform(p, [0.1, 0.55], ['0svh', desktop ? '-4svh' : '-7svh']);
+  const hillY = useTransform(p, [0.12, 0.6], desktop ? ['-11svh', '-17svh'] : ['-8svh', '-15svh']);
   const flowerY = useTransform(p, [0, 1], ['0svh', '-17svh']);
 
   return (
-    <section ref={ref} className="relative h-[140svh] lg:h-[170svh]">
+    <section ref={ref} className="relative h-[260svh] lg:h-[300svh]">
       <div
         onPointerMove={movePointer}
         className="sticky top-16 flex h-[calc(100svh-64px)] flex-col overflow-hidden bg-brand-900 lg:top-[60px] lg:block lg:h-[calc(100svh-60px)]"
@@ -220,10 +268,12 @@ const AnimatedHero = () => {
             <Rangoli />
           </Plane>
           <Plane pointer={pointer} depth={6} className={sunSize} scale={sunScale} y={sunY}>
-            <Sun />
+            <Sun color={sunColor} />
           </Plane>
           <Plane pointer={pointer} depth={10} className="absolute inset-0" scale={pupilsScale} y={pupilsY} originY={1}>
-            <Pupils />
+            {PYRAMIDS.map((pyramid, i) => (
+              <Pyramid key={pyramid.src} pyramid={pyramid} priority={i === 0 ? 'high' : 'low'} progress={p} />
+            ))}
           </Plane>
         </div>
 

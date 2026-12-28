@@ -75,8 +75,8 @@ const Academics = () => (
       <Reveal direction="left" className="relative">
         <div className="absolute inset-0 -rotate-3 scale-105 rounded-[3rem] bg-gold-200/50 blur-sm" />
         <img
-          src={img('Activities/5.jpg')}
-          alt="Senior students after their stage performance"
+          src={img('Events/5.jpg')}
+          alt="Students and teachers cutting a cake in the classroom"
           className="relative h-[400px] w-full rounded-[3rem] border-8 border-white object-cover shadow-lift lg:h-[460px]"
         />
       </Reveal>

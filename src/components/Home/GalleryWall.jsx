@@ -7,6 +7,8 @@ import Reveal from '../shared/Reveal';
 import SectionHeading from '../shared/SectionHeading';
 import { useStaticScene } from './useMedia';
 
+const WALL_ITEMS = GALLERY_ITEMS.slice(0, 14);
+
 const onResize = (onChange) => {
   window.addEventListener('resize', onChange);
   return () => window.removeEventListener('resize', onChange);
@@ -49,7 +51,7 @@ const captionStyle = 'mt-3 px-2 text-center font-display text-xs font-semibold l
 
 const Photo = ({ item, index, spin, wall, loading }) => {
   const { card, step, radius, fade } = wall;
-  const span = GALLERY_ITEMS.length * step;
+  const span = WALL_ITEMS.length * step;
   const angle = useTransform(spin, (v) => wrap(-span / 2, span / 2, (index - 5) * step - v));
   const x = useTransform(angle, (a) => radius * Math.sin((a * Math.PI) / 180));
   const z = useTransform(angle, (a) => radius * (1 - Math.cos((a * Math.PI) / 180)));
@@ -148,7 +150,7 @@ const Wall = () => {
       style={{ height: wall.height, perspective: wall.perspective }}
     >
       <div className="pointer-events-none absolute inset-0 [transform-style:preserve-3d]">
-        {GALLERY_ITEMS.map((item, i) => (
+        {WALL_ITEMS.map((item, i) => (
           <Photo key={item.src} item={item} index={i} spin={spin} wall={wall} loading={near ? 'eager' : 'lazy'} />
         ))}
       </div>
@@ -158,7 +160,7 @@ const Wall = () => {
 
 const Row = () => (
   <div className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-6 sm:px-8">
-    {GALLERY_ITEMS.map((item) => (
+    {WALL_ITEMS.map((item) => (
       <figure key={item.src} className="w-[73vw] max-w-sm shrink-0 snap-center">
         <Link to="/gallery" tabIndex={-1} draggable={false} className="block">
           <Frame item={item} loading="lazy" />

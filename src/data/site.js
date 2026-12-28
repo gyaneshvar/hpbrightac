@@ -55,7 +55,7 @@ export const PROGRAMS = [
       'Strong roots in mathematics, language, and science through interactive, real-world problem solving that builds confidence.',
     cutout: img('cutouts/primary.webp'),
     cutoutWidth: 1600,
-    cutoutHeight: 756,
+    cutoutHeight: 740,
     accent: 'brand',
   },
   {
@@ -66,7 +66,7 @@ export const PROGRAMS = [
       'Independence, critical thinking, coding, and laboratory sciences that prepare students for the world ahead.',
     cutout: img('cutouts/middle.webp'),
     cutoutWidth: 1600,
-    cutoutHeight: 767,
+    cutoutHeight: 573,
     accent: 'berry',
   },
 ];
@@ -150,19 +150,28 @@ export const LEADERSHIP = [
 ];
 
 export const GALLERY_ITEMS = [
-  { src: img('Achievements/1.jpg'), alt: 'A framed memento presented on stage', category: 'Achievements' },
-  { src: img('Achievements/2.jpg'), alt: 'Children in yellow and gold costumes', category: 'Achievements' },
-  { src: img('Activities/1.jpg'), alt: 'Guests seated at the school function', category: 'Activities' },
-  { src: img('Activities/2.jpg'), alt: 'Little ones dressed in red for their performance', category: 'Activities' },
+  { src: img('Campus/3.jpg'), alt: 'Morning assembly on the school ground', category: 'Campus' },
+  { src: img('Activities/8.jpg'), alt: 'Students with their handmade Christmas crafts', category: 'Activities' },
   { src: img('Activities/3.jpg'), alt: 'Children in pink dancing with pom-poms', category: 'Activities' },
+  { src: img('Achievements/3.jpg'), alt: 'Students and teachers with their certificates', category: 'Achievements' },
+  { src: img('Activities/10.jpg'), alt: 'Students showing their drawings', category: 'Activities' },
+  { src: img('Events/3.jpg'), alt: 'Christmas celebration in red', category: 'Events' },
+  { src: img('Campus/4.jpg'), alt: 'Students seated in rows on the school ground', category: 'Campus' },
+  { src: img('Events/4.jpg'), alt: 'A group formation on stage', category: 'Events' },
   { src: img('Activities/4.jpg'), alt: 'Students performing a folk dance', category: 'Activities' },
-  { src: img('Activities/5.jpg'), alt: 'Senior students after their stage performance', category: 'Activities' },
-  { src: img('Activities/6.jpg'), alt: 'Speaking at the school function', category: 'Activities' },
-  { src: img('Activities/7.jpg'), alt: 'A bouquet and garland welcome on stage', category: 'Activities' },
+  { src: img('Activities/9.jpg'), alt: 'Students holding handmade clay models', category: 'Activities' },
+  { src: img('Events/5.jpg'), alt: 'Cutting a cake together in the classroom', category: 'Events' },
+  { src: img('Activities/2.jpg'), alt: 'Little ones dressed in red for their performance', category: 'Activities' },
+  { src: img('Achievements/2.jpg'), alt: 'Children in yellow and gold costumes', category: 'Achievements' },
   { src: img('Campus/1.jpg'), alt: 'Students in orange building a human pyramid', category: 'Activities' },
-  { src: img('Campus/2.jpg'), alt: 'The school office', category: 'Campus' },
-  { src: img('Events/1.jpg'), alt: 'A guest welcomed with a garland and bouquet', category: 'Events' },
+  { src: img('Activities/5.jpg'), alt: 'Senior students after their stage performance', category: 'Activities' },
   { src: img('Events/2.jpg'), alt: 'Students in white on stage', category: 'Events' },
+  { src: img('Achievements/1.jpg'), alt: 'A framed memento presented on stage', category: 'Achievements' },
+  { src: img('Events/1.jpg'), alt: 'A guest welcomed with a garland and bouquet', category: 'Events' },
+  { src: img('Activities/7.jpg'), alt: 'A bouquet and garland welcome on stage', category: 'Activities' },
+  { src: img('Activities/6.jpg'), alt: 'Speaking at the school function', category: 'Activities' },
+  { src: img('Activities/1.jpg'), alt: 'Guests seated at the school function', category: 'Activities' },
+  { src: img('Campus/2.jpg'), alt: 'The school office', category: 'Campus' },
 ];
 
 export const FAQS = [
