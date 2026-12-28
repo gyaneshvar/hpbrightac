@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import Header from './components/Header/Header';
@@ -11,10 +11,16 @@ import Contact from './components/Contact/Contact';
 import EnhancedGallery from './components/EnhancedGallery/EnhancedGallery';
 import ScrollToTop from './components/ScrollToTop/ScrollToTop';
 import AdmissionModal from './components/AdmissionModal/AdmissionModal';
+import { PAGE_TITLES } from './data/pageMeta';
 import './App.css';
 
 const AnimatedRoutes = () => {
   const location = useLocation();
+
+  useEffect(() => {
+    const path = location.pathname.replace(/(.)\/$/, '$1');
+    document.title = PAGE_TITLES[path] || PAGE_TITLES['/'];
+  }, [location.pathname]);
 
   return (
     <AnimatePresence mode="wait">
