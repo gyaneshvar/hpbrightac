@@ -12,7 +12,7 @@ export const SITE = {
   email: 'info@hpbrightacademy.in',
   addressLine1: 'Chamao Shivpur Tarna, Ganeshpur',
   addressLine2: 'Varanasi, Uttar Pradesh 221105',
-  hours: 'Mon – Sat · 8:00 AM – 4:00 PM',
+  hours: 'Mon – Sat · 8:00 AM – 3:00 PM',
   facebook: 'https://www.facebook.com/hpbrightacademy/',
   mapsLink: 'https://maps.google.com/?q=Chamao+Shivpur+Tarna+Ganeshpur+Varanasi+Uttar+Pradesh+221105',
   mapsEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3605.238659194116!2d82.92486!3d25.363316700000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x398e2d5e68795ded%3A0x8ede4d0113bbdc36!2sH%20P%20BRIGHT%20ACADEMY%20PASCHIMPUR%20SHIVPUR%20VARANASI!5e0!3m2!1sen!2sin!4v1751262397479!5m2!1sen!2sin',
