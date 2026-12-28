@@ -82,8 +82,8 @@ const About = () => (
           className="absolute inset-0 rounded-[3rem] bg-brand-200/60"
         />
         <img
-          src={img('Campus/1.jpg')}
-          alt="Students in orange building a human pyramid"
+          src={img('Campus/4.jpg')}
+          alt="Students seated in rows on the school ground"
           className="relative h-[420px] w-full rounded-[3rem] border-8 border-white object-cover shadow-lift lg:h-[500px]"
         />
       </Reveal>

@@ -85,14 +85,14 @@ const Rangoli = () => (
   </svg>
 );
 
-const Sun = () => <div className="h-full w-full rounded-full bg-gold-300" />;
+const Sun = () => <div className="h-full w-full rounded-full bg-berry-500" />;
 
 const Pupils = () => (
   <img
     src={img('cutouts/pyramid.webp')}
-    width="1316"
-    height="1164"
-    alt="Students of H.P. Bright Academy in orange forming a human pyramid"
+    width="1253"
+    height="1300"
+    alt="Students of H.P. Bright Academy in uniform forming a human pyramid and waving the Indian flag"
     fetchPriority="high"
     className="h-full w-full object-contain object-bottom"
   />
